@@ -107,6 +107,14 @@ variables:
   - sleep_temp: 18
 ```
 
+### Temperature preset summary
+
+Each room card shows a compact summary line between the thermostat tile and the schedule editor:
+
+> **Comfort** 21°C · **Eco** 18°C · **Sleep/Away** 16°C
+
+The values come directly from the `comfort_temp`, `eco_temp`, and `sleep_temp` variables, so overriding them in a room card automatically updates the display.
+
 ### Adding valve position or window sensor (optional, per room)
 
 If you want to show a valve position or window sensor for a specific room, wrap the template card in a `vertical-stack` and append an `entities` card:

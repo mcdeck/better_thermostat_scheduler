@@ -19,6 +19,12 @@ decluttering_templates:
           features:
             - type: target-temperature
 
+        - type: markdown
+          content: >
+            **Comfort** [[comfort_temp]]°C &nbsp;·&nbsp;
+            **Eco** [[eco_temp]]°C &nbsp;·&nbsp;
+            **Sleep/Away** [[sleep_temp]]°C
+
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
           discover_existing: false
