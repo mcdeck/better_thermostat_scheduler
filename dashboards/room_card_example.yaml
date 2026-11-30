@@ -1,7 +1,8 @@
-type: custom:decluttering-card
+type: custom:decluttering-card-plus
 template: room_heating_panel
 variables:
   - title: Living Room
   - bt_entity: climate.bt_living_room
   - valve_sensor: sensor.living_room_trv_valve_position
   - window_sensor: binary_sensor.living_room_window
+

@@ -132,11 +132,12 @@ decluttering_templates:
 Click **+ Add Card** > **Manual**, and paste the configuration from [`dashboards/room_card_example.yaml`](dashboards/room_card_example.yaml) for each room:
 
 ```yaml
-type: custom:decluttering-card
+type: custom:decluttering-card-plus
 template: room_heating_panel
 variables:
   - title: Living Room
   - bt_entity: climate.bt_living_room
   - valve_sensor: sensor.living_room_trv_valve_position
   - window_sensor: binary_sensor.living_room_window
+
 ```
