@@ -1,0 +1,70 @@
+decluttering_templates:
+  room_heating_panel:
+    default:
+      - icon: mdi:radiator
+    card:
+      type: vertical-stack
+      cards:
+        - type: tile
+          entity: '[[bt_entity]]'
+          name: '[[title]]'
+          icon: '[[icon]]'
+          state_content:
+            - state
+            - current_temperature
+            - temperature
+          features:
+            - type: target-temperature
+
+        - type: horizontal-stack
+          cards:
+            - type: entity
+              entity: '[[valve_sensor]]'
+              name: Valve Position
+              icon: mdi:valve
+            - type: entity
+              entity: '[[window_sensor]]'
+              name: Window
+              icon: mdi:window-closed-variant
+
+        - type: custom:scheduler-card
+          title: '[[title]] Schedule'
+          discover_existing: false
+          include:
+            - '[[bt_entity]]'
+          customize:
+            climate:
+              actions:
+                - service: climate.set_temperature
+                  name: "Comfort (21°C)"
+                  icon: mdi:sofa
+                  variables:
+                    temperature:
+                      min: 20
+                      max: 23
+                      step: 0.5
+                      default: 21
+                - service: climate.set_temperature
+                  name: "Eco (18°C)"
+                  icon: mdi:leaf
+                  variables:
+                    temperature:
+                      min: 16
+                      max: 19.5
+                      step: 0.5
+                      default: 18
+                - service: climate.set_temperature
+                  name: "Sleep / Away (16°C)"
+                  icon: mdi:weather-night
+                  variables:
+                    temperature:
+                      min: 14
+                      max: 17
+                      step: 0.5
+                      default: 16
+          display_options:
+            primary_info: "{action}"
+            secondary_info:
+              - relative-time
+              - days
+            icon: action
