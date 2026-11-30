@@ -2,6 +2,9 @@ decluttering_templates:
   room_heating_panel:
     default:
       - icon: mdi:radiator
+      - comfort_temp: 21
+      - eco_temp: 18
+      - sleep_temp: 16
     card:
       type: vertical-stack
       cards:
@@ -16,52 +19,41 @@ decluttering_templates:
           features:
             - type: target-temperature
 
-        - type: horizontal-stack
-          cards:
-            - type: entity
-              entity: '[[valve_sensor]]'
-              name: Valve Position
-              icon: mdi:valve
-            - type: entity
-              entity: '[[window_sensor]]'
-              name: Window
-              icon: mdi:window-closed-variant
-
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
           discover_existing: false
           include:
             - '[[bt_entity]]'
           customize:
-            climate:
+            climate.*:
               actions:
                 - service: climate.set_temperature
-                  name: "Comfort (21°C)"
+                  name: "Comfort ([[comfort_temp]]°C)"
                   icon: mdi:sofa
                   variables:
                     temperature:
                       min: 20
                       max: 23
                       step: 0.5
-                      default: 21
+                      default: '[[comfort_temp]]'
                 - service: climate.set_temperature
-                  name: "Eco (18°C)"
+                  name: "Eco ([[eco_temp]]°C)"
                   icon: mdi:leaf
                   variables:
                     temperature:
                       min: 16
                       max: 19.5
                       step: 0.5
-                      default: 18
+                      default: '[[eco_temp]]'
                 - service: climate.set_temperature
-                  name: "Sleep / Away (16°C)"
+                  name: "Sleep / Away ([[sleep_temp]]°C)"
                   icon: mdi:weather-night
                   variables:
                     temperature:
                       min: 14
                       max: 17
                       step: 0.5
-                      default: 16
+                      default: '[[sleep_temp]]'
           display_options:
             primary_info: "{action}"
             secondary_info:

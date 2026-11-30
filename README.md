@@ -12,28 +12,44 @@ Because classic Homematic and Homematic IP devices cannot be paired into a singl
 * **Mixed-Protocol Support:** Works seamlessly with classic Homematic (`HM-*`), Homematic IP (`HmIP-*`), or mixed rooms.
 * **Duty-Cycle Protection:** Includes a 2-second debounce delay (`for: seconds: 2`) so spinning the wall dial does not flood the 868 MHz band.
 * **Optional Manual-Mode Enforcement:** Automatically switches physical wall thermostats and TRVs back to `heat` (Manual) mode if they ever revert to `auto` (internal week program).
-* **Reusable Dashboard Room Panels:** Uses `decluttering-card` and `scheduler-card` to give each room a live thermostat tile, valve position badge, window status badge, and editable heating schedule.
+* **Reusable Dashboard Room Panels:** Uses `decluttering-card-plus` and `scheduler-card` to give each room a live thermostat tile and an editable heating schedule with per-room temperature presets.
 
 ---
 
 ## Prerequisites
 
-Install the following integrations/cards via **HACS** before setting up:
+Install the following integrations and cards via **HACS** before setting up:
 
-1. **[Homematic(IP) Local](https://github.com)** (or native Homematic integration)
-2. **[Better Thermostat](https://github.com)**
-3. **[Scheduler Component](https://github.com)** + **[Scheduler Card](https://github.com)**
-4. **[Decluttering Card](https://github.com)**
+| Component | Type | HACS link |
+|-----------|------|-----------|
+| [Homematic(IP) Local](https://github.com/danielperna84/custom_homematic) | Integration | custom_homematic |
+| [Better Thermostat](https://github.com/KartoffelToby/better_thermostat) | Integration | better_thermostat |
+| [Scheduler Component](https://github.com/nielsfaber/scheduler-component) | Integration | scheduler-component |
+| [Scheduler Card](https://github.com/nielsfaber/scheduler-card) | Frontend | scheduler-card |
+| [Decluttering Card Plus](https://github.com/custom-cards/decluttering-card) | Frontend | decluttering-card-plus |
 
 ---
 
-## Step 1: Import the Automation Blueprint
+## Step 1: Configure the Scheduler Component
 
-Click the button below to import the blueprint directly into your Home Assistant instance:
+The `scheduler-card` requires the **Scheduler Component** integration as its backend. Without it the card renders but cannot save or restore schedules.
 
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://home-assistant.io)](https://home-assistant.io<your-username>%2F<your-repo>%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fhomematic_bt_sync.yaml)
+1. Install **Scheduler Component** via HACS and restart Home Assistant.
+2. Add the integration via **Settings > Devices & Services > Add Integration > Scheduler**.
+3. No further YAML configuration is required; the component manages schedules in its own storage.
+
+---
+
+## Step 2: Import the Automation Blueprint
+
+Click the button below to import the blueprint directly into your Home Assistant instance (replace `<your-username>` and `<your-repo>` with your GitHub details):
+
+```
+https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F<your-username>%2F<your-repo>%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fhomematic_bt_sync.yaml
+```
 
 ### Configuring Better Thermostat & the Blueprint
+
 1. **Better Thermostat Setup:**
    * Assign your physical radiator valve(s) (`climate.*`) as **The real thermostat**.
    * Assign your wall thermostat's temperature reading (`sensor.*`) as the **Room temperature sensor** (do *not* add the wall unit as a real thermostat, or Better Thermostat will push calibration offsets to its screen).
@@ -45,91 +61,30 @@ Click the button below to import the blueprint directly into your Home Assistant
 
 ---
 
-## Step 2: Add the Reusable Dashboard Template
+## Step 3: Add the Reusable Dashboard Template
 
 1. Open your Home Assistant dashboard, click **Edit Dashboard** (pencil icon) > **three dots menu** > **Raw configuration editor**.
-2. Paste the contents of [`dashboards/decluttering_template.yaml`](dashboards/decluttering_template.yaml) at the very top of your dashboard configuration (above `views:`):
+2. Paste the contents of [`dashboards/decluttering_template.yaml`](dashboards/decluttering_template.yaml) at the very top of your dashboard configuration, **above** the `views:` key. A minimal skeleton looks like this:
 
 ```yaml
 decluttering_templates:
   room_heating_panel:
-    default:
-      - icon: mdi:radiator
-    card:
-      type: vertical-stack
-      cards:
-        - type: tile
-          entity: '[[bt_entity]]'
-          name: '[[title]]'
-          icon: '[[icon]]'
-          state_content:
-            - state
-            - current_temperature
-            - temperature
-          features:
-            - type: target-temperature
+    # ... (paste contents of decluttering_template.yaml here)
 
-        - type: horizontal-stack
-          cards:
-            - type: entity
-              entity: '[[valve_sensor]]'
-              name: Valve Position
-              icon: mdi:valve
-            - type: entity
-              entity: '[[window_sensor]]'
-              name: Window
-              icon: mdi:window-closed-variant
-
-        - type: custom:scheduler-card
-          title: '[[title]] Schedule'
-          discover_existing: false
-          include:
-            - '[[bt_entity]]'
-          customize:
-            climate:
-              actions:
-                - service: climate.set_temperature
-                  name: "Comfort (21°C)"
-                  icon: mdi:sofa
-                  variables:
-                    temperature:
-                      min: 20
-                      max: 23
-                      step: 0.5
-                      default: 21
-                - service: climate.set_temperature
-                  name: "Eco (18°C)"
-                  icon: mdi:leaf
-                  variables:
-                    temperature:
-                      min: 16
-                      max: 19.5
-                      step: 0.5
-                      default: 18
-                - service: climate.set_temperature
-                  name: "Sleep / Away (16°C)"
-                  icon: mdi:weather-night
-                  variables:
-                    temperature:
-                      min: 14
-                      max: 17
-                      step: 0.5
-                      default: 16
-          display_options:
-            primary_info: "{action}"
-            secondary_info:
-              - relative-time
-              - days
-            icon: action
+views:
+  - title: Home
+    cards: []
 ```
 
 3. Click **Save** and exit the raw editor.
 
 ---
 
-## Step 3: Add a Room Card to Your View
+## Step 4: Add a Room Card to Your View
 
-Click **+ Add Card** > **Manual**, and paste the configuration from [`dashboards/room_card_example.yaml`](dashboards/room_card_example.yaml) for each room:
+Click **+ Add Card** > **Manual**, and paste a configuration like the one in [`dashboards/room_card_example.yaml`](dashboards/room_card_example.yaml) for each room.
+
+### Minimal room card (uses template defaults: 21 / 18 / 16 °C)
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -137,7 +92,39 @@ template: room_heating_panel
 variables:
   - title: Living Room
   - bt_entity: climate.bt_living_room
-  - valve_sensor: sensor.living_room_trv_valve_position
-  - window_sensor: binary_sensor.living_room_window
+```
 
+### Room card with custom temperature presets
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_heating_panel
+variables:
+  - title: Bathroom
+  - bt_entity: climate.bt_bathroom
+  - comfort_temp: 23
+  - eco_temp: 20
+  - sleep_temp: 18
+```
+
+### Adding valve position or window sensor (optional, per room)
+
+If you want to show a valve position or window sensor for a specific room, wrap the template card in a `vertical-stack` and append an `entities` card:
+
+```yaml
+type: vertical-stack
+cards:
+  - type: custom:decluttering-card-plus
+    template: room_heating_panel
+    variables:
+      - title: Living Room
+      - bt_entity: climate.bt_living_room
+  - type: entities
+    entities:
+      - entity: sensor.living_room_trv_valve_position
+        name: Valve Position
+        icon: mdi:valve
+      - entity: binary_sensor.living_room_window
+        name: Window
+        icon: mdi:window-closed-variant
 ```
