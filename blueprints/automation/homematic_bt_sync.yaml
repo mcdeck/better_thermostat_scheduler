@@ -1,0 +1,111 @@
+blueprint:
+  name: Sync Homematic Wall Dial & Better Thermostat
+  description: Two-way target temperature sync between a Homematic/HmIP wall thermostat and Better Thermostat, with optional Manual mode enforcement.
+  domain: automation
+  input:
+    wall_thermostat:
+      name: Homematic Wall Thermostat
+      description: The climate entity of your Homematic or Homematic IP wall unit.
+      selector:
+        entity:
+          domain: climate
+    better_thermostat:
+      name: Better Thermostat Entity
+      description: The Better Thermostat climate entity controlling the room's radiator valves.
+      selector:
+        entity:
+          domain: climate
+    force_manual:
+      name: Force Manual Mode (Optional)
+      description: Automatically switch the wall unit and radiator valves back to Manual mode (hvac_mode 'heat') if they switch to 'auto'.
+      default: false
+      selector:
+        boolean: {}
+    physical_trvs:
+      name: Physical Radiator Valves (Optional)
+      description: Select the physical Homematic/HmIP TRV climate entities in this room if Force Manual Mode is enabled.
+      default: []
+      selector:
+        entity:
+          domain: climate
+          multiple: true
+
+mode: queued
+max: 5
+
+variables:
+  wall_entity: !input wall_thermostat
+  bt_entity: !input better_thermostat
+  enforce_manual: !input force_manual
+  trv_entities: !input physical_trvs
+  all_physical_devices: "{{ ([wall_entity] + trv_entities) | unique | list }}"
+
+trigger:
+  # Trigger 1: Temperature change on wall dial or Better Thermostat
+  - platform: state
+    id: temp_sync
+    entity_id:
+      - !input wall_thermostat
+      - !input better_thermostat
+    attribute: temperature
+    for:
+      seconds: 2
+
+  # Trigger 2: Any physical device switches into 'auto' mode (internal schedule)
+  - platform: state
+    id: mode_check
+    entity_id: !input wall_thermostat
+    to: "auto"
+  - platform: state
+    id: mode_check
+    entity_id: !input physical_trvs
+    to: "auto"
+
+action:
+  - choose:
+      # Branch A: Force Manual Mode if a device switched to 'auto'
+      - conditions:
+          - condition: trigger
+            id: mode_check
+          - condition: template
+            value_template: "{{ enforce_manual }}"
+        sequence:
+          - service: climate.set_hvac_mode
+            target:
+              entity_id: "{{ trigger.entity_id }}"
+            data:
+              hvac_mode: "heat"
+
+      # Branch B: Sync temperature from Wall Dial -> Better Thermostat
+      - conditions:
+          - condition: trigger
+            id: temp_sync
+          - condition: template
+            value_template: >
+              {{ trigger.entity_id == wall_entity and
+                 state_attr(wall_entity, 'temperature') != none and
+                 state_attr(bt_entity, 'temperature') != none and
+                 state_attr(wall_entity, 'temperature') != state_attr(bt_entity, 'temperature') }}
+        sequence:
+          - service: climate.set_temperature
+            target:
+              entity_id: !input better_thermostat
+            data:
+              temperature: "{{ state_attr(wall_entity, 'temperature') }}"
+
+      # Branch C: Sync temperature from Better Thermostat -> Wall Dial
+      - conditions:
+          - condition: trigger
+            id: temp_sync
+          - condition: template
+            value_template: >
+              {{ trigger.entity_id == bt_entity and
+                 state_attr(wall_entity, 'temperature') != none and
+                 state_attr(bt_entity, 'temperature') != none and
+                 state_attr(wall_entity, 'temperature') != state_attr(bt_entity, 'temperature') }}
+        sequence:
+          - service: climate.set_temperature
+            target:
+              entity_id: !input wall_thermostat
+            data:
+              temperature: "{{ state_attr(bt_entity, 'temperature') }}"
