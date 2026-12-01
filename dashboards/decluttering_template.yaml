@@ -25,6 +25,22 @@ decluttering_templates:
             **Eco** [[eco_temp]]°C &nbsp;·&nbsp;
             **Sleep/Away** [[sleep_temp]]°C
 
+        - type: markdown
+          content: >
+            {%- set t = state_attr('[[bt_entity]]', 'temperature') | float(0) -%}
+            {%- set ns = namespace(preset='Custom', dist=999.0) -%}
+            {%- for name, val in [
+              ('Comfort', [[comfort_temp]] | float),
+              ('Eco', [[eco_temp]] | float),
+              ('Sleep / Away', [[sleep_temp]] | float)
+            ] -%}
+              {%- if (t - val) | abs < ns.dist -%}
+                {%- set ns.preset = name -%}
+                {%- set ns.dist = (t - val) | abs -%}
+              {%- endif -%}
+            {%- endfor -%}
+            **Now:** {{ ns.preset }} ({{ t }}°C)
+
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
           discover_existing: false
@@ -63,6 +79,7 @@ decluttering_templates:
           display_options:
             primary_info: "{action}"
             secondary_info:
+              - time
               - relative-time
               - days
             icon: action
