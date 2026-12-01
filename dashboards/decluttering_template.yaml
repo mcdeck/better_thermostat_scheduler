@@ -19,11 +19,38 @@ decluttering_templates:
           features:
             - type: target-temperature
 
-        - type: markdown
-          content: >
-            **Comfort** [[comfort_temp]]°C &nbsp;·&nbsp;
-            **Eco** [[eco_temp]]°C &nbsp;·&nbsp;
-            **Sleep/Away** [[sleep_temp]]°C
+        - type: horizontal-stack
+          cards:
+            - type: button
+              name: "Comfort ([[comfort_temp]]°C)"
+              icon: mdi:sofa
+              tap_action:
+                action: perform-action
+                perform_action: climate.set_temperature
+                data:
+                  temperature: [[comfort_temp]]
+                target:
+                  entity_id: '[[bt_entity]]'
+            - type: button
+              name: "Eco ([[eco_temp]]°C)"
+              icon: mdi:leaf
+              tap_action:
+                action: perform-action
+                perform_action: climate.set_temperature
+                data:
+                  temperature: [[eco_temp]]
+                target:
+                  entity_id: '[[bt_entity]]'
+            - type: button
+              name: "Sleep ([[sleep_temp]]°C)"
+              icon: mdi:weather-night
+              tap_action:
+                action: perform-action
+                perform_action: climate.set_temperature
+                data:
+                  temperature: [[sleep_temp]]
+                target:
+                  entity_id: '[[bt_entity]]'
 
         - type: markdown
           content: >
@@ -39,7 +66,10 @@ decluttering_templates:
                 {%- set ns.dist = (t - val) | abs -%}
               {%- endif -%}
             {%- endfor -%}
-            **Now:** {{ ns.preset }} ({{ t }}°C)
+            **Now:** {{ ns.preset }} ({{ t }}°C) &nbsp;·&nbsp;
+            Comfort **[[comfort_temp]]°C** &nbsp;·&nbsp;
+            Eco **[[eco_temp]]°C** &nbsp;·&nbsp;
+            Sleep **[[sleep_temp]]°C**
 
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
