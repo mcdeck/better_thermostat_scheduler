@@ -24,6 +24,8 @@ decluttering_templates:
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
           discover_existing: true
+          tags:
+            - '[[bt_entity]]'
           include:
             - '[[bt_entity]]'
           customize:
