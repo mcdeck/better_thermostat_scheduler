@@ -5,9 +5,8 @@ decluttering_templates:
     card:
       type: vertical-stack
       cards:
-        - type: thermostat
+        - type: custom:better-thermostat-normal-climate-card
           entity: '[[bt_entity]]'
-          name: '[[title]]'
 
         - type: entities
           entities:
