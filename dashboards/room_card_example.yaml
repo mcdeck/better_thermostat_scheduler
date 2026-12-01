@@ -6,3 +6,5 @@ variables:
   - comfort_entity: number.living_room_bt_comfort
   - eco_entity: number.living_room_bt_eco
   - sleep_entity: number.living_room_bt_sleep
+  # Add after Fluvy creates the schedule helper for this room:
+  # - schedule_entity: schedule.heating_living_room

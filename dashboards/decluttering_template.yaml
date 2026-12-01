@@ -2,11 +2,13 @@ decluttering_templates:
   room_heating_panel:
     default:
       - icon: mdi:radiator
+      - schedule_entity: ''
     card:
       type: vertical-stack
       cards:
-        - type: custom:better-thermostat-normal-climate-card
+        - type: custom:fluvy-thermostat-card
           entity: '[[bt_entity]]'
+          variant: dial
 
         - type: entities
           entities:
@@ -20,16 +22,6 @@ decluttering_templates:
               name: Sleep / Away
               icon: mdi:weather-night
 
-        - type: custom:scheduler-card
-          title: '[[title]]'
-          discover_existing: false
-          include:
-            - '[[bt_entity]]'
-          show_header_toggle: false
-          show_toggle_switches: true
-          display_options:
-            secondary_info:
-              - relative-time
-              - days
-              - time
-              - additional-tasks
+        - type: custom:fluvy-schedule-card
+          entity: '[[bt_entity]]'
+          schedule: '[[schedule_entity]]'
