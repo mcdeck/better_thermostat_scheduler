@@ -5,17 +5,9 @@ decluttering_templates:
     card:
       type: vertical-stack
       cards:
-        - type: tile
+        - type: thermostat
           entity: '[[bt_entity]]'
           name: '[[title]]'
-          icon: '[[icon]]'
-          state_content:
-            - state
-            - current_temperature
-            - temperature
-          features:
-            - type: target-temperature
-            - type: climate-preset-modes
 
         - type: entities
           entities:
@@ -31,7 +23,7 @@ decluttering_templates:
 
         - type: custom:scheduler-card
           title: '[[title]] Schedule'
-          discover_existing: false
+          discover_existing: true
           include:
             - '[[bt_entity]]'
           customize:
