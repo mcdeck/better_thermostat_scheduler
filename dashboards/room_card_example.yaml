@@ -3,8 +3,6 @@ template: room_heating_panel
 variables:
   - title: Living Room
   - bt_entity: climate.bt_living_room
-  # Optional: override temperature presets for this room
-  # - comfort_temp: 22
-  # - eco_temp: 19
-  # - sleep_temp: 17
-
+  - comfort_entity: number.living_room_bt_comfort
+  - eco_entity: number.living_room_bt_eco
+  - sleep_entity: number.living_room_bt_sleep
