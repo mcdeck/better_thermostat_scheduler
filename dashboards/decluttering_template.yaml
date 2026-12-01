@@ -26,7 +26,7 @@ decluttering_templates:
           include:
             - '[[bt_entity]]'
           customize:
-            climate.*:
+            '[[bt_entity]]':
               actions:
                 - service: climate.set_temperature
                   name: Comfort
