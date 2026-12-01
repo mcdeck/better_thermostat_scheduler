@@ -17,15 +17,6 @@ decluttering_templates:
             - type: target-temperature
             - type: climate-preset-modes
 
-        - type: markdown
-          content: >
-            {%- set c = states('[[comfort_entity]]') | float(0) -%}
-            {%- set e = states('[[eco_entity]]') | float(0) -%}
-            {%- set s = states('[[sleep_entity]]') | float(0) -%}
-            Comfort **{{ c }}°C** &nbsp;·&nbsp;
-            Eco **{{ e }}°C** &nbsp;·&nbsp;
-            Sleep **{{ s }}°C**
-
         - type: entities
           entities:
             - entity: '[[comfort_entity]]'
