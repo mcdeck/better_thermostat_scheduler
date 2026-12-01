@@ -22,7 +22,7 @@ decluttering_templates:
 
         - type: custom:scheduler-card
           title: '[[title]]'
-          discover_existing: true
+          discover_existing: false
           include:
             - '[[bt_entity]]'
           show_header_toggle: false
