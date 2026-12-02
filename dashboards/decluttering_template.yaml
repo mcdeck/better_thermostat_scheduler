@@ -1,5 +1,48 @@
 decluttering_templates:
+
+  # Standard template: Better Thermostat UI card + scheduler-card
+  # Requires: better-thermostat-ui-card, scheduler-card + scheduler-component (all via HACS)
   room_heating_panel:
+    default:
+      - icon: mdi:radiator
+    card:
+      type: vertical-stack
+      cards:
+        - type: custom:better-thermostat-normal-climate-card
+          entity: '[[bt_entity]]'
+
+        - type: entities
+          entities:
+            - entity: '[[comfort_entity]]'
+              name: Comfort
+              icon: mdi:sofa
+            - entity: '[[eco_entity]]'
+              name: Eco
+              icon: mdi:leaf
+            - entity: '[[sleep_entity]]'
+              name: Sleep / Away
+              icon: mdi:weather-night
+
+        - type: custom:scheduler-card
+          title: '[[title]]'
+          discover_existing: false
+          include:
+            - '[[bt_entity]]'
+          show_header_toggle: false
+          show_toggle_switches: true
+          display_options:
+            secondary_info:
+              - relative-time
+              - days
+              - time
+              - additional-tasks
+
+  # Fluvy template: fluvy-thermostat-card + fluvy-schedule-card
+  # Requires: Fluvy installed as an Integration via HACS (https://github.com/acosta290/fluvy)
+  # Setup: after adding the card, click "Create a schedule" in the schedule card to generate
+  # the HA-native schedule helper, then set schedule_entity to its entity ID.
+  # In the schedule card settings, enable "Use thermostat's own presets".
+  room_heating_panel_fluvy:
     default:
       - icon: mdi:radiator
       - schedule_entity: ''
